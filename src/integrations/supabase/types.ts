@@ -21,6 +21,7 @@ export type Database = {
           client_id: string
           created_at: string
           id: string
+          rating: number | null
           service_type: Database["public"]["Enums"]["service_type"]
           status: Database["public"]["Enums"]["booking_status"]
           updated_at: string
@@ -33,6 +34,7 @@ export type Database = {
           client_id: string
           created_at?: string
           id?: string
+          rating?: number | null
           service_type: Database["public"]["Enums"]["service_type"]
           status?: Database["public"]["Enums"]["booking_status"]
           updated_at?: string
@@ -45,6 +47,7 @@ export type Database = {
           client_id?: string
           created_at?: string
           id?: string
+          rating?: number | null
           service_type?: Database["public"]["Enums"]["service_type"]
           status?: Database["public"]["Enums"]["booking_status"]
           updated_at?: string
@@ -57,6 +60,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          is_active: boolean
           location: string
           name: string
           phone: string
@@ -68,6 +72,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          is_active?: boolean
           location?: string
           name?: string
           phone?: string
@@ -79,6 +84,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          is_active?: boolean
           location?: string
           name?: string
           phone?: string
@@ -97,7 +103,12 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      booking_status: "pending" | "accepted" | "completed" | "cancelled"
+      booking_status:
+        | "pending"
+        | "accepted"
+        | "on_the_way"
+        | "completed"
+        | "cancelled"
       service_type:
         | "gardener"
         | "electrician"
@@ -234,7 +245,13 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      booking_status: ["pending", "accepted", "completed", "cancelled"],
+      booking_status: [
+        "pending",
+        "accepted",
+        "on_the_way",
+        "completed",
+        "cancelled",
+      ],
       service_type: [
         "gardener",
         "electrician",
