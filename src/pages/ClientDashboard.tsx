@@ -128,6 +128,20 @@ const ClientDashboard = () => {
     return <div className="min-h-screen bg-background"><Header /><p className="text-center py-20 text-2xl">Loading...</p></div>;
   }
 
+  const handleReactivate = async () => {
+    if (!user) return;
+    const { error } = await supabase
+      .from('profiles')
+      .update({ is_active: true } as any)
+      .eq('user_id', user.id);
+    if (error) {
+      toast.error('Failed to reactivate');
+      return;
+    }
+    toast.success('Account reactivated!');
+    await refreshProfile();
+  };
+
   if (profile && !profile.is_active) {
     return (
       <div className="min-h-screen bg-background">
@@ -135,7 +149,11 @@ const ClientDashboard = () => {
         <main className="container mx-auto px-4 py-16 text-center">
           <AlertTriangle className="h-16 w-16 text-yellow-500 mx-auto mb-4" />
           <h1 className="text-2xl font-extrabold text-foreground mb-4 font-nunito">Account Inactive</h1>
-          <p className="text-lg text-muted-foreground mb-6">You have stopped using the app. Contact support to reactivate.</p>
+          <p className="text-lg text-muted-foreground mb-6">You have stopped using the app.</p>
+          <Button size="lg" className="h-16 text-xl px-10 font-bold" onClick={handleReactivate}>
+            <Power className="h-7 w-7 mr-3" />
+            Reactivate My Account
+          </Button>
         </main>
       </div>
     );
