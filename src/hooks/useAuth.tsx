@@ -10,6 +10,7 @@ interface Profile {
   location: string;
   user_type: 'client' | 'worker';
   profession: string | null;
+  is_active: boolean;
 }
 
 interface AuthContextType {
