@@ -39,7 +39,8 @@ const BookService = () => {
         work_location: workLocation,
         booking_date: bookingDate,
         booking_time: bookingTime,
-      });
+        assigned_at: new Date().toISOString(),
+      } as any);
       if (error) throw error;
       toast.success('Booking created!');
       navigate('/client-dashboard');
