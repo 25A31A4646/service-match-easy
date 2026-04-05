@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN quit_count integer NOT NULL DEFAULT 0;

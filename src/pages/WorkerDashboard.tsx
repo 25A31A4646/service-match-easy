@@ -100,7 +100,6 @@ const WorkerDashboard = () => {
 
   const rejectBooking = async (bookingId: string) => {
     if (!user) return;
-    // Get current booking to access rejected_workers
     const booking = bookings.find(b => b.id === bookingId);
     if (!booking) return;
 
@@ -118,6 +117,42 @@ const WorkerDashboard = () => {
       return;
     }
     toast.success('Job rejected. It will be sent to another worker.');
+    fetchBookings();
+  };
+
+  const quitJob = async (bookingId: string) => {
+    if (!user) return;
+    const booking = bookings.find(b => b.id === bookingId);
+    if (!booking) return;
+
+    // Reset booking to pending so backup worker can be assigned
+    const { error } = await supabase
+      .from('bookings')
+      .update({
+        worker_id: null,
+        status: 'pending' as any,
+        assigned_at: new Date().toISOString(),
+        rejected_workers: [...((booking as any).rejected_workers || []), user.id],
+      } as any)
+      .eq('id', bookingId);
+    if (error) {
+      toast.error('Failed to quit job');
+      return;
+    }
+
+    // Increment quit_count on worker profile
+    const newQuitCount = ((profile as any)?.quit_count || 0) + 1;
+    await supabase
+      .from('profiles')
+      .update({ quit_count: newQuitCount } as any)
+      .eq('user_id', user.id);
+
+    if (newQuitCount >= 3) {
+      toast.error('Warning! You quit too many times. Your rating may go down.');
+    } else {
+      toast.success('You quit the job. It will go to another worker.');
+    }
+    await refreshProfile();
     fetchBookings();
   };
 
@@ -264,6 +299,30 @@ const WorkerDashboard = () => {
                           <CheckCircle className="h-6 w-6 mr-2" />
                           Mark Work Completed
                         </Button>
+                      )}
+                      {(b.status === 'accepted' || b.status === 'on_the_way') && isMyJob && (
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button size="lg" variant="destructive" className="h-14 text-lg font-bold">
+                              <XCircle className="h-6 w-6 mr-2" />
+                              Quit Job
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle className="text-xl font-extrabold">Are you sure to quit?</AlertDialogTitle>
+                              <AlertDialogDescription className="text-lg">
+                                This job will go to another worker.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel className="h-12 text-lg">No</AlertDialogCancel>
+                              <AlertDialogAction className="h-12 text-lg bg-destructive" onClick={() => quitJob(b.id)}>
+                                Yes, Quit
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
                       )}
                       {b.status === 'accepted' && isMyJob && (
                         <p className="text-primary font-bold text-sm self-center">✅ You accepted this job</p>
