@@ -71,6 +71,7 @@ export type Database = {
           name: string
           phone: string
           profession: Database["public"]["Enums"]["service_type"] | null
+          quit_count: number
           updated_at: string
           user_id: string
           user_type: Database["public"]["Enums"]["user_type"]
@@ -83,6 +84,7 @@ export type Database = {
           name?: string
           phone?: string
           profession?: Database["public"]["Enums"]["service_type"] | null
+          quit_count?: number
           updated_at?: string
           user_id: string
           user_type?: Database["public"]["Enums"]["user_type"]
@@ -95,6 +97,7 @@ export type Database = {
           name?: string
           phone?: string
           profession?: Database["public"]["Enums"]["service_type"] | null
+          quit_count?: number
           updated_at?: string
           user_id?: string
           user_type?: Database["public"]["Enums"]["user_type"]
