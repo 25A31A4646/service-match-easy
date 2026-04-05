@@ -39,14 +39,15 @@ Deno.serve(async (req) => {
         rejectedWorkers.push(booking.worker_id);
       }
 
-      // Find next available worker with same profession who hasn't been rejected
+      // Find next available worker with same profession who hasn't been rejected and isn't the client
+      const excludeIds = [...rejectedWorkers, booking.client_id];
       const { data: availableWorkers } = await supabase
         .from("profiles")
         .select("user_id")
         .eq("user_type", "worker")
         .eq("profession", booking.service_type)
         .eq("is_active", true)
-        .not("user_id", "in", `(${rejectedWorkers.length > 0 ? rejectedWorkers.join(",") : "00000000-0000-0000-0000-000000000000"})`);
+        .not("user_id", "in", `(${excludeIds.join(",")})`);
 
       if (availableWorkers && availableWorkers.length > 0) {
         const nextWorker = availableWorkers[0];

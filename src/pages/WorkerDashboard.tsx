@@ -77,6 +77,11 @@ const WorkerDashboard = () => {
 
   const updateBookingStatus = async (bookingId: string, newStatus: string) => {
     if (!user) return;
+    const booking = bookings.find(b => b.id === bookingId);
+    if (newStatus === 'accepted' && booking?.client_id === user.id) {
+      toast.error('You cannot accept your own job');
+      return;
+    }
     const updateData: Record<string, any> = { status: newStatus as any };
     if (newStatus === 'accepted') {
       updateData.worker_id = user.id;
@@ -253,7 +258,7 @@ const WorkerDashboard = () => {
           </div>
         ) : (
           <div className="space-y-4">
-            {bookings.map((b) => {
+            {bookings.filter(b => b.client_id !== user?.id).map((b) => {
               const svc = getServiceByKey(b.service_type as ServiceKey);
               const isMyJob = b.worker_id === user?.id;
               return (
