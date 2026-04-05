@@ -14,7 +14,81 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      bookings: {
+        Row: {
+          booking_date: string
+          booking_time: string
+          client_id: string
+          created_at: string
+          id: string
+          service_type: Database["public"]["Enums"]["service_type"]
+          status: Database["public"]["Enums"]["booking_status"]
+          updated_at: string
+          work_location: string
+          worker_id: string | null
+        }
+        Insert: {
+          booking_date: string
+          booking_time: string
+          client_id: string
+          created_at?: string
+          id?: string
+          service_type: Database["public"]["Enums"]["service_type"]
+          status?: Database["public"]["Enums"]["booking_status"]
+          updated_at?: string
+          work_location: string
+          worker_id?: string | null
+        }
+        Update: {
+          booking_date?: string
+          booking_time?: string
+          client_id?: string
+          created_at?: string
+          id?: string
+          service_type?: Database["public"]["Enums"]["service_type"]
+          status?: Database["public"]["Enums"]["booking_status"]
+          updated_at?: string
+          work_location?: string
+          worker_id?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          id: string
+          location: string
+          name: string
+          phone: string
+          profession: Database["public"]["Enums"]["service_type"] | null
+          updated_at: string
+          user_id: string
+          user_type: Database["public"]["Enums"]["user_type"]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          location?: string
+          name?: string
+          phone?: string
+          profession?: Database["public"]["Enums"]["service_type"] | null
+          updated_at?: string
+          user_id: string
+          user_type?: Database["public"]["Enums"]["user_type"]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          location?: string
+          name?: string
+          phone?: string
+          profession?: Database["public"]["Enums"]["service_type"] | null
+          updated_at?: string
+          user_id?: string
+          user_type?: Database["public"]["Enums"]["user_type"]
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +97,16 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      booking_status: "pending" | "accepted" | "completed" | "cancelled"
+      service_type:
+        | "gardener"
+        | "electrician"
+        | "carpenter"
+        | "mason"
+        | "plumber"
+        | "house_cleaner"
+        | "painter"
+      user_type: "client" | "worker"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +233,18 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      booking_status: ["pending", "accepted", "completed", "cancelled"],
+      service_type: [
+        "gardener",
+        "electrician",
+        "carpenter",
+        "mason",
+        "plumber",
+        "house_cleaner",
+        "painter",
+      ],
+      user_type: ["client", "worker"],
+    },
   },
 } as const
