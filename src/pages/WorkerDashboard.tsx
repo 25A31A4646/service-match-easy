@@ -300,6 +300,30 @@ const WorkerDashboard = () => {
                           Mark Work Completed
                         </Button>
                       )}
+                      {(b.status === 'accepted' || b.status === 'on_the_way') && isMyJob && (
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button size="lg" variant="destructive" className="h-14 text-lg font-bold">
+                              <XCircle className="h-6 w-6 mr-2" />
+                              Quit Job
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle className="text-xl font-extrabold">Are you sure to quit?</AlertDialogTitle>
+                              <AlertDialogDescription className="text-lg">
+                                This job will go to another worker.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel className="h-12 text-lg">No</AlertDialogCancel>
+                              <AlertDialogAction className="h-12 text-lg bg-destructive" onClick={() => quitJob(b.id)}>
+                                Yes, Quit
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      )}
                       {b.status === 'accepted' && isMyJob && (
                         <p className="text-primary font-bold text-sm self-center">✅ You accepted this job</p>
                       )}
