@@ -16,12 +16,14 @@ export type Database = {
     Tables: {
       bookings: {
         Row: {
+          assigned_at: string | null
           booking_date: string
           booking_time: string
           client_id: string
           created_at: string
           id: string
           rating: number | null
+          rejected_workers: string[] | null
           service_type: Database["public"]["Enums"]["service_type"]
           status: Database["public"]["Enums"]["booking_status"]
           updated_at: string
@@ -29,12 +31,14 @@ export type Database = {
           worker_id: string | null
         }
         Insert: {
+          assigned_at?: string | null
           booking_date: string
           booking_time: string
           client_id: string
           created_at?: string
           id?: string
           rating?: number | null
+          rejected_workers?: string[] | null
           service_type: Database["public"]["Enums"]["service_type"]
           status?: Database["public"]["Enums"]["booking_status"]
           updated_at?: string
@@ -42,12 +46,14 @@ export type Database = {
           worker_id?: string | null
         }
         Update: {
+          assigned_at?: string | null
           booking_date?: string
           booking_time?: string
           client_id?: string
           created_at?: string
           id?: string
           rating?: number | null
+          rejected_workers?: string[] | null
           service_type?: Database["public"]["Enums"]["service_type"]
           status?: Database["public"]["Enums"]["booking_status"]
           updated_at?: string
@@ -109,6 +115,7 @@ export type Database = {
         | "on_the_way"
         | "completed"
         | "cancelled"
+        | "reassigned"
       service_type:
         | "gardener"
         | "electrician"
@@ -251,6 +258,7 @@ export const Constants = {
         "on_the_way",
         "completed",
         "cancelled",
+        "reassigned",
       ],
       service_type: [
         "gardener",

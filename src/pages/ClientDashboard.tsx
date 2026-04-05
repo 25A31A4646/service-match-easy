@@ -6,7 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { services, getServiceByKey, ServiceKey } from '@/lib/services';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { CalendarDays, MapPin, Clock, CheckCircle, Star, Power, AlertTriangle } from 'lucide-react';
+import { CalendarDays, MapPin, Clock, CheckCircle, Star, Power, AlertTriangle, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -29,6 +29,7 @@ interface Booking {
   status: string;
   worker_id: string | null;
   rating: number | null;
+  rejected_workers: string[] | null;
 }
 
 const statusColors: Record<string, string> = {
@@ -37,6 +38,7 @@ const statusColors: Record<string, string> = {
   on_the_way: 'bg-blue-500',
   completed: 'bg-primary',
   cancelled: 'bg-destructive',
+  reassigned: 'bg-orange-500',
 };
 
 const statusLabels: Record<string, string> = {
@@ -45,6 +47,7 @@ const statusLabels: Record<string, string> = {
   on_the_way: 'On the Way',
   completed: 'Completed',
   cancelled: 'Cancelled',
+  reassigned: 'Reassigned',
 };
 
 const ClientDashboard = () => {
@@ -214,9 +217,7 @@ const ClientDashboard = () => {
           <div className="space-y-4">
             {bookings.map((b) => {
               const svc = getServiceByKey(b.service_type as ServiceKey);
-              const showConfirm = b.status === 'completed' && !b.rating && b.worker_id;
-              const showRating = ratingBookingId === b.id || (b.status === 'completed' && !b.rating && b.worker_id);
-              const workerFinished = b.status === 'on_the_way'; // Worker marked completed shows as "on_the_way" until client confirms - actually let's use a different approach
+              const wasReassigned = b.rejected_workers && b.rejected_workers.length > 0;
 
               return (
                 <div key={b.id} className="bg-card rounded-2xl shadow p-4 flex flex-col sm:flex-row gap-4 items-start">
@@ -236,26 +237,44 @@ const ClientDashboard = () => {
                       <span className="flex items-center gap-1"><Clock className="h-4 w-4" />{b.booking_time}</span>
                     </div>
 
-                    {/* Worker finished - client needs to confirm */}
+                    {/* New worker assigned notification */}
+                    {wasReassigned && b.status === 'pending' && (
+                      <div className="bg-orange-50 border-2 border-orange-300 rounded-xl p-4 mb-3">
+                        <p className="text-orange-700 font-extrabold text-lg flex items-center gap-2">
+                          <RefreshCw className="h-6 w-6" />
+                          New worker assigned
+                        </p>
+                        <p className="text-orange-600 text-base">Finding the best worker for you</p>
+                      </div>
+                    )}
+
+                    {wasReassigned && b.status === 'accepted' && (
+                      <div className="bg-green-50 border-2 border-green-300 rounded-xl p-4 mb-3">
+                        <p className="text-green-700 font-extrabold text-lg flex items-center gap-2">
+                          <CheckCircle className="h-6 w-6" />
+                          New worker accepted your job!
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Worker finished - client needs to rate */}
                     {b.status === 'completed' && !b.rating && (
                       <div className="space-y-3">
                         <p className="text-green-600 font-bold text-lg">✅ Worker finished the work</p>
-                        {!ratingBookingId && (
-                          <div>
-                            <p className="text-base font-bold text-card-foreground mb-2">Rate this work:</p>
-                            <div className="flex gap-2">
-                              {[1, 2, 3, 4, 5].map((star) => (
-                                <button
-                                  key={star}
-                                  onClick={() => submitRating(b.id, star)}
-                                  className="p-2 rounded-lg hover:bg-accent transition-colors"
-                                >
-                                  <Star className="h-10 w-10 text-yellow-400 fill-yellow-400" />
-                                </button>
-                              ))}
-                            </div>
+                        <div>
+                          <p className="text-base font-bold text-card-foreground mb-2">Rate this work:</p>
+                          <div className="flex gap-2">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <button
+                                key={star}
+                                onClick={() => submitRating(b.id, star)}
+                                className="p-2 rounded-lg hover:bg-accent transition-colors"
+                              >
+                                <Star className="h-10 w-10 text-yellow-400 fill-yellow-400" />
+                              </button>
+                            ))}
                           </div>
-                        )}
+                        </div>
                       </div>
                     )}
 
@@ -271,13 +290,15 @@ const ClientDashboard = () => {
 
                     {/* On the way status for client */}
                     {b.status === 'on_the_way' && (
-                      <div className="space-y-2">
-                        <p className="text-blue-600 font-bold text-lg">🚗 Worker is on the way!</p>
-                      </div>
+                      <p className="text-blue-600 font-bold text-lg">🚗 Worker is on the way!</p>
                     )}
 
-                    {b.status === 'accepted' && (
+                    {b.status === 'accepted' && !wasReassigned && (
                       <p className="text-green-600 font-bold">✅ Worker accepted your job</p>
+                    )}
+
+                    {b.status === 'pending' && !wasReassigned && (
+                      <p className="text-yellow-600 font-bold">⏳ Looking for a worker...</p>
                     )}
                   </div>
                 </div>

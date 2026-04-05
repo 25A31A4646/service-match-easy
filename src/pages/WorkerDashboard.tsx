@@ -6,7 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { getServiceByKey, ServiceKey } from '@/lib/services';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { CalendarDays, MapPin, Clock, CheckCircle, Truck, Power, AlertTriangle } from 'lucide-react';
+import { CalendarDays, MapPin, Clock, CheckCircle, Truck, Power, AlertTriangle, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -37,6 +37,7 @@ const statusColors: Record<string, string> = {
   on_the_way: 'bg-blue-500',
   completed: 'bg-primary',
   cancelled: 'bg-destructive',
+  reassigned: 'bg-orange-500',
 };
 
 const statusLabels: Record<string, string> = {
@@ -45,6 +46,7 @@ const statusLabels: Record<string, string> = {
   on_the_way: 'On the Way',
   completed: 'Completed',
   cancelled: 'Cancelled',
+  reassigned: 'Reassigned',
 };
 
 const WorkerDashboard = () => {
@@ -75,9 +77,10 @@ const WorkerDashboard = () => {
 
   const updateBookingStatus = async (bookingId: string, newStatus: string) => {
     if (!user) return;
-    const updateData: Record<string, string> = { status: newStatus as any };
+    const updateData: Record<string, any> = { status: newStatus as any };
     if (newStatus === 'accepted') {
       updateData.worker_id = user.id;
+      updateData.assigned_at = new Date().toISOString();
     }
     const { error } = await supabase
       .from('bookings')
@@ -92,6 +95,29 @@ const WorkerDashboard = () => {
       newStatus === 'on_the_way' ? 'On the way!' :
       'Marked as completed!'
     );
+    fetchBookings();
+  };
+
+  const rejectBooking = async (bookingId: string) => {
+    if (!user) return;
+    // Get current booking to access rejected_workers
+    const booking = bookings.find(b => b.id === bookingId);
+    if (!booking) return;
+
+    const { error } = await supabase
+      .from('bookings')
+      .update({
+        worker_id: null,
+        status: 'pending' as any,
+        assigned_at: null,
+        rejected_workers: [...((booking as any).rejected_workers || []), user.id],
+      } as any)
+      .eq('id', bookingId);
+    if (error) {
+      toast.error('Failed to reject job');
+      return;
+    }
+    toast.success('Job rejected. It will be sent to another worker.');
     fetchBookings();
   };
 
@@ -215,10 +241,16 @@ const WorkerDashboard = () => {
 
                     {/* Action buttons */}
                     <div className="flex flex-wrap gap-2">
-                      {b.status === 'pending' && (
+                      {b.status === 'pending' && !b.worker_id && (
                         <Button size="lg" className="h-14 text-lg font-bold" onClick={() => updateBookingStatus(b.id, 'accepted')}>
                           <CheckCircle className="h-6 w-6 mr-2" />
                           Accept Job
+                        </Button>
+                      )}
+                      {b.status === 'pending' && !b.worker_id && (
+                        <Button size="lg" variant="destructive" className="h-14 text-lg font-bold" onClick={() => rejectBooking(b.id)}>
+                          <XCircle className="h-6 w-6 mr-2" />
+                          Reject Job
                         </Button>
                       )}
                       {b.status === 'accepted' && isMyJob && (
