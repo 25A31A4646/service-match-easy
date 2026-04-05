@@ -100,7 +100,6 @@ const WorkerDashboard = () => {
 
   const rejectBooking = async (bookingId: string) => {
     if (!user) return;
-    // Get current booking to access rejected_workers
     const booking = bookings.find(b => b.id === bookingId);
     if (!booking) return;
 
@@ -118,6 +117,42 @@ const WorkerDashboard = () => {
       return;
     }
     toast.success('Job rejected. It will be sent to another worker.');
+    fetchBookings();
+  };
+
+  const quitJob = async (bookingId: string) => {
+    if (!user) return;
+    const booking = bookings.find(b => b.id === bookingId);
+    if (!booking) return;
+
+    // Reset booking to pending so backup worker can be assigned
+    const { error } = await supabase
+      .from('bookings')
+      .update({
+        worker_id: null,
+        status: 'pending' as any,
+        assigned_at: new Date().toISOString(),
+        rejected_workers: [...((booking as any).rejected_workers || []), user.id],
+      } as any)
+      .eq('id', bookingId);
+    if (error) {
+      toast.error('Failed to quit job');
+      return;
+    }
+
+    // Increment quit_count on worker profile
+    const newQuitCount = ((profile as any)?.quit_count || 0) + 1;
+    await supabase
+      .from('profiles')
+      .update({ quit_count: newQuitCount } as any)
+      .eq('user_id', user.id);
+
+    if (newQuitCount >= 3) {
+      toast.error('Warning! You quit too many times. Your rating may go down.');
+    } else {
+      toast.success('You quit the job. It will go to another worker.');
+    }
+    await refreshProfile();
     fetchBookings();
   };
 
